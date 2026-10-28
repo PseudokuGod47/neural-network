@@ -6,10 +6,6 @@ import streamlit as st  #st ---> making websites
 import subprocess   #used to run a code in the background of another code
 import sys  #sys ---> only used once here, to tell system stuff (eg: this is an executable)
 import pandas as pd #pd ---> Used to work with data to make tables and lots of stuff
-import tkinter as tk    #tk ---> Used as GUI to save files and stuff
-from tkinter import filedialog  #filedialog ---> the save as dialog box cms frm here
-import shutil   #sh util ---> not the UI, does the acc saving
-
 
 
 # This is how we create tabs within our streamlit page (single list with commas)
