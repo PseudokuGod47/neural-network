@@ -39,7 +39,10 @@ login_button = components.component(
     """
 )
 
+result = login_button()
 
+        if result.clicked:
+            st.write("Button clicked! JavaScript is connected.")
 
 import subprocess   #used to run a code in the background of another code
 import sys  #sys ---> only used once here, to tell system stuff (eg: this is an executable)
@@ -81,10 +84,7 @@ with Training:
     #As this fragment doesn't have a param, it runs forever in the background
     @st.fragment()
     def training():
-        result = login_button()
-
-        if result.clicked:
-            st.write("Button clicked! JavaScript is connected.")
+        
         #if st.button auto-creates a button and waits for it to be clicked
         if st.button('TRAIN'):
             st.session_state.model_ready = False    #this variable is used LATER...
