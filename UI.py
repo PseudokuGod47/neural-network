@@ -3,6 +3,44 @@ import numpy as np
 from streamlit_drawable_canvas import st_canvas
 from PIL import Image
 import streamlit as st  #st ---> making websites
+import streamlit.components.v2 as components
+
+login_button = components.component(
+    "google_login_button",
+    html="""
+        <button id="login">
+            🌐 Sign in with Google
+        </button>
+    """,
+    css="""
+        #login {
+            padding: 10px 16px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background: white;
+            color: #222;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        #login:hover {
+            background: #f0f0f0;
+        }
+    """,
+    js="""
+        export default function(component) {
+            const { parentElement, setTriggerValue } = component;
+            const button = parentElement.querySelector("#login");
+
+            button.onclick = () => {
+                setTriggerValue("clicked", true);
+            };
+        }
+    """
+)
+
+
+
 import subprocess   #used to run a code in the background of another code
 import sys  #sys ---> only used once here, to tell system stuff (eg: this is an executable)
 import pandas as pd #pd ---> Used to work with data to make tables and lots of stuff
@@ -43,7 +81,10 @@ with Training:
     #As this fragment doesn't have a param, it runs forever in the background
     @st.fragment()
     def training():
+        result = login_button()
 
+        if result.clicked:
+            st.write("Button clicked! JavaScript is connected.")
         #if st.button auto-creates a button and waits for it to be clicked
         if st.button('TRAIN'):
             st.session_state.model_ready = False    #this variable is used LATER...
