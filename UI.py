@@ -12,7 +12,7 @@ from firebase_admin import auth
 
 if not firebase_admin._apps:
     cred = credentials.Certificate(
-        dict(st.secrets["firebase-admin"])
+        dict(st.secrets["firebase_admin"])
     )
 
 firebase_admin.initialize_app(cred)
