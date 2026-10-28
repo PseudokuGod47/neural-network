@@ -221,32 +221,38 @@ with Graphs:
 
     #notice it is not fragmented...
     def render_bars():
-        with open("bar.txt", "r") as file:
-            values = file.read().strip().split(",")
-
-        y = [int(value) for value in values]
-
-        bar = pd.DataFrame({
-            "Digit": range(10),
-            "Correct Prediction Count": y
-        })
-
-        st.bar_chart(
-            bar,
-            x="Digit",
-            y="Correct Prediction Count"
-        )
+        try:
+            with open("bar.txt", "r") as file:
+                values = file.read().strip().split(",")
+    
+            y = [int(value) for value in values]
+    
+            bar = pd.DataFrame({
+                "Digit": range(10),
+                "Correct Prediction Count": y
+            })
+    
+            st.bar_chart(
+                bar,
+                x="Digit",
+                y="Correct Prediction Count"
+            )
+        except FileNotFoundError:
+            pass
 
     @st.fragment(run_every="0.1s")
     def render_bars_when_ready():
-        with open("metric.txt", "r") as file:
-            total_lines = file.readlines()
-
-        st.write("Metrics found:", len(total_lines))
-        st.write("Expected metrics:", 120 * epochs)
-
-        if len(total_lines) >= 120 * epochs:
-            render_bars()
+        try:
+            with open("metric.txt", "r") as file:
+                total_lines = file.readlines()
+    
+            st.write("Metrics found:", len(total_lines))
+            st.write("Expected metrics:", 120 * epochs)
+    
+            if len(total_lines) >= 120 * epochs:
+                render_bars()
+        except FileNotFoundError:
+            pass
 
     render_charts()
     render_bars_when_ready()
