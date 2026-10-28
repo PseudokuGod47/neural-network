@@ -41,8 +41,8 @@ login_button = components.component(
 
 result = login_button()
 
-        if result.clicked:
-            st.write("Button clicked! JavaScript is connected.")
+if result.clicked:
+    st.write("Button clicked! JavaScript is connected.")
 
 import subprocess   #used to run a code in the background of another code
 import sys  #sys ---> only used once here, to tell system stuff (eg: this is an executable)
