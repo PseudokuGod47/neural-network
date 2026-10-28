@@ -15,9 +15,9 @@ if not firebase_admin._apps:
         dict(st.secrets["firebase_admin"])
     )
 
-firebase_admin.initialize_app(cred)
+    firebase_admin.initialize_app(cred)
 
-db = firestore.client()
+    db = firestore.client()
     
 login_button = components.component(
     "google_login_button",
