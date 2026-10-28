@@ -5,6 +5,24 @@ from PIL import Image
 import streamlit as st  #st ---> making websites
 import streamlit.components.v2 as components
 
+#firebase
+import firebase_admin
+from firebase_admin import credentials, firestore
+from firebase_admin import auth
+
+if not firebase_admin._apps:
+    cred = credentials.Certificate(
+        dict(st.secrets["firebase-admin"])
+    )
+
+firebase_admin.initialize_app(cred)
+
+db = firestore.client()
+
+decoded_token = auth.verify_id_token(id_token)
+uid = decoded_token["uid"]
+email = decoded_token.get("email")
+    
 login_button = components.component(
     "google_login_button",
     html="""
@@ -28,23 +46,61 @@ login_button = components.component(
         }
     """,
     js="""
+        import { initializeApp } from
+            "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+        
+        import {
+            getAuth,
+            GoogleAuthProvider,
+            signInWithPopup
+        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyCoB-4k-3BrzwxuJbqLXQ4k2ClGC7D9jsc",
+          authDomain: "myneuralnetwork-709f5.firebaseapp.com",
+          projectId: "myneuralnetwork-709f5",
+          appId: "1:926271930191:web:f3e042056473a9b787cf3a"
+        };
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const provider = new GoogleAuthProvider();
+
+
+        
         export default function(component) {
             const { parentElement, setTriggerValue } = component;
             const button = parentElement.querySelector("#login");
-
-            button.onclick = () => {
-                setTriggerValue("clicked", true);
-            };
+        
+            async function login() {
+                try {
+                    const result = await signInWithPopup(auth, provider);
+                    const idToken = await result.user.getIdToken();
+        
+                    setTriggerValue("id_token", idToken);
+                }
+                catch (error) {
+                    console.error("Google sign-in failed:", error);
+                    setTriggerValue("auth_error", error.message);
+                }
+            }
+        
+            button.onclick = login;
         }
     """
 )
 
 result = login_button(
-    on_clicked_change=lambda: None
+    on_id_token_change=lambda: None
+    on_auth_error_change=lambda: None
 )
 
-if result.clicked:
-    st.write("Button clicked! JavaScript is connected.")
+if result.id_token:
+    decoded_token = auth.verify_id_token(result.id_token)
+
+    uid = decoded_token["uid"]
+    email = decoded_token.get("email")
+
+    st.success(f"Signed in as {email}")
 
 import subprocess   #used to run a code in the background of another code
 import sys  #sys ---> only used once here, to tell system stuff (eg: this is an executable)
