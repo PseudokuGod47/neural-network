@@ -18,10 +18,6 @@ if not firebase_admin._apps:
 firebase_admin.initialize_app(cred)
 
 db = firestore.client()
-
-decoded_token = auth.verify_id_token(id_token)
-uid = decoded_token["uid"]
-email = decoded_token.get("email")
     
 login_button = components.component(
     "google_login_button",
@@ -90,7 +86,7 @@ login_button = components.component(
 )
 
 result = login_button(
-    on_id_token_change=lambda: None
+    on_id_token_change=lambda: None,
     on_auth_error_change=lambda: None
 )
 
