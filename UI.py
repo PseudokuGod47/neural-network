@@ -39,7 +39,9 @@ login_button = components.component(
     """
 )
 
-result = login_button()
+result = login_button(
+    on_clicked_change=lambda: None
+)
 
 if result.clicked:
     st.write("Button clicked! JavaScript is connected.")
