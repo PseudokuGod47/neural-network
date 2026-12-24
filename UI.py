@@ -4,6 +4,9 @@ from streamlit_drawable_canvas import st_canvas
 from PIL import Image
 import streamlit as st  #st ---> making websites
 import streamlit.components.v2 as components
+import re
+from datetime import datetime, timezone
+from datetime import timedelta
 
 #firebase
 import firebase_admin
@@ -95,12 +98,12 @@ result = login_button(
 )
 
 if result.id_token:
-    decoded_token = auth.verify_id_token(result.id_token)
+    decoded = auth.verify_id_token(result.id_token)
+    st.session_state["uid"] = decoded["uid"]
+    st.session_state["email"] = decoded.get("email")
 
-    uid = decoded_token["uid"]
-    email = decoded_token.get("email")
-
-    st.success(f"Signed in as {email}")
+if "uid" in st.session_state:
+    st.success(f"Signed in as {st.session_state['email']}")
 
 import subprocess   #used to run a code in the background of another code
 import sys  #sys ---> only used once here, to tell system stuff (eg: this is an executable)
@@ -108,7 +111,7 @@ import pandas as pd #pd ---> Used to work with data to make tables and lots of s
 
 
 # This is how we create tabs within our streamlit page (single list with commas)
-Training, Testing, Graphs = st.tabs(["TRAINING OUR NEURAL NETWORK", "TESTING OUR NEURAL NETWORK", "WATCH THE PROGRESS"])
+Training, Testing, Graphs, AI_MODELS = st.tabs(["TRAINING OUR NEURAL NETWORK", "TESTING OUR NEURAL NETWORK", "WATCH THE PROGRESS", "YOUR MODELS (Sign-in to view)"])
 
 #session_state can hold variables tht are updated silently in the background and are UNIVERSAL
 
@@ -139,6 +142,27 @@ with Training:
     st.write("Click on the button below to start training,\n And a live terminal will pop up")
     # endregion
 
+
+    def save_model_to_firestore(uid, npz_bytes, model_name):
+        CHUNK_SIZE = 850000
+        slices = [npz_bytes[i : i + CHUNK_SIZE] for i in range(0, len(npz_bytes), CHUNK_SIZE)]
+    
+        new_model_file = db.collection("users").document(uid).collection("models").document()
+        new_model_file.set({
+            "name": model_name,
+            "saved_at": datetime.now(timezone.utc),
+            "accuracy": st.session_state.test_acc,
+            "epochs": st.session_state.epochs,
+            "learning rate": st.session_state.trained_eta,
+            "total_slices": len(slices)
+        })
+    
+        for index, piece in enumerate(slices):
+            new_model_file.collection("chunks").document(str(index)).set({
+                "index": index,
+                "data": piece
+            })
+
     #As this fragment doesn't have a param, it runs forever in the background
     @st.fragment()
     def training():
@@ -146,7 +170,7 @@ with Training:
         #if st.button auto-creates a button and waits for it to be clicked
         if st.button('TRAIN'):
             st.session_state.model_ready = False    #this variable is used LATER...
-
+            st.session_state.trained_eta = eta
             #We make sure the previously exported model is REMOVED so the one exported after
             #current training is exported (js for safety rly...)
             if os.path.exists("AI_Model.npz"):
@@ -246,6 +270,12 @@ with Training:
                 ):
                     st.session_state.model_ready = True #if all that was true it means our
                                                         # AI has been trained
+                    acc_match = re.search(r"Testing completed! Accuracy: ([\d.]+)%", log)
+                    epoch_match = re.search(r"Epoch 1/(\d+) completed!", log)
+                    
+                    st.session_state.test_acc = float(acc_match.group(1)) if acc_match else 0.0
+                    st.session_state.epochs = int(epoch_match.group(1)) if epoch_match else 1
+
                 # endregion
 
         except FileNotFoundError:
@@ -287,6 +317,15 @@ with Training:
                     mime="application/octet-stream",
                     key="export_ai"
                 )
+
+
+                if "uid" in st.session_state:
+                    if st.button("☁️ SAVE MODEL TO ACCOUNT"):
+                        save_model_to_firestore(st.session_state["uid"], model_bytes, custom_name)
+                        st.success(f"Saved '{custom_name}' to your account!")
+                else:
+                    st.info("Sign in with Google to save models to your account.")
+
             except FileNotFoundError:
                 st.error("Model file 'AI_Model.npz' not found. Please run the training pipeline first.")
     render_terminal()
@@ -419,3 +458,31 @@ with Testing:
                     st.write(f"PREDICTION: {test_prediction}")
             else:
                 st.error("Please draw something on the canvas first!")
+
+with AI_MODELS:
+    if "uid" not in st.session_state:
+        st.info("Sign in with Google to view your saved AI models.")
+    else:
+        uid = st.session_state["uid"]
+        docs = (
+            db.collection("users")
+            .document(uid)
+            .collection("models")
+            .order_by("saved_at", direction=firestore.Query.DESCENDING)
+            .stream()
+        )
+        saved_models = [doc.to_dict() for doc in docs]
+
+        if not saved_models:
+            st.write("No saved models yet.")
+        else:
+            for m in saved_models:
+                ist_time = m["saved_at"] + timedelta(hours=5, minutes=30)
+                date_str = ist_time.strftime("%b %d, %Y at %I:%M %p")
+                with st.container(border=True):
+                    st.subheader(m["name"])
+                    st.caption(f"Saved on {date_str} IST")
+                    col1, col2, col3 = st.columns(3)
+                    col1.metric("Testing Accuracy", f"{m['accuracy']:.2f}%")
+                    col2.metric("Epochs", m["epochs"])
+                    col3.metric("Learning Rate (η)", m["learning rate"])
