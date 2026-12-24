@@ -5,6 +5,7 @@ from PIL import Image
 import streamlit as st  #st ---> making websites
 import streamlit.components.v2 as components
 import re
+import json
 from datetime import datetime, timezone
 from datetime import timedelta
 
@@ -15,7 +16,7 @@ from firebase_admin import auth
 
 if not firebase_admin._apps:
     cred = credentials.Certificate(
-        dict(st.secrets["firebase_admin"])
+        json.loads(st.secrets["firebase_admin_json"])
     )
 
     firebase_admin.initialize_app(cred)
