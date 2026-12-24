@@ -461,18 +461,18 @@ with Testing:
                         .stream()
                     )
                 
-            full_npz_bytes = b""          # Start with an empty bytes container
-
-            for c in chunks_ref:
-                slice_dict = c.to_dict()  # Convert Firestore doc -> {"index": 0, "data": b"..."}
-                piece = slice_dict["data"]
-                full_npz_bytes += piece   # Glue this 850 KB slice onto the end
-
-            save_path_testing = os.path.join(os.getcwd(), "AI_Model_Testing.npz")
-            with open(save_path_testing, "wb") as f:
-                f.write(full_npz_bytes)
-
-            st.success(f"Loaded '{selected_model['name']}'!")
+                full_npz_bytes = b""          # Start with an empty bytes container
+    
+                for c in chunks_ref:
+                    slice_dict = c.to_dict()  # Convert Firestore doc -> {"index": 0, "data": b"..."}
+                    piece = slice_dict["data"]
+                    full_npz_bytes += piece   # Glue this 850 KB slice onto the end
+    
+                save_path_testing = os.path.join(os.getcwd(), "AI_Model_Testing.npz")
+                with open(save_path_testing, "wb") as f:
+                    f.write(full_npz_bytes)
+    
+                st.success(f"Loaded '{selected_model['name']}'!")
         else:
             st.caption("No saved cloud models found yet.")
 
