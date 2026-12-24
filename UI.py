@@ -426,6 +426,56 @@ with Testing:
         st.write("### Controls & Predictions")
         st.write("I suggest you don't draw rubbish 😅")
 
+
+        if "uid" in st.session_state:
+            uid = st.session_state["uid"]
+            docs = (
+                db.collection("users")
+                .document(uid)
+                .collection("models")
+                .order_by("saved_at", direction=firestore.Query.DESCENDING)
+                .stream()
+            )
+            saved_models = []
+            for d in docs:
+                model_info = d.to_dict()   # Gets {"name": "My Model", "accuracy": 96.0, ...}
+                model_info["id"] = d.id    # Adds the Firestore document ID so we can find its "chunks" folder later!
+                saved_models.append(model_info)
+
+            if saved_models:
+                selected_model = st.selectbox(
+                "Select a Saved Cloud Model",
+                options=saved_models,
+                format_func=lambda m: f"{m['name']} ({m['accuracy']:.1f}% acc)"
+                )
+
+            if st.button("☁️ LOAD CLOUD MODEL", use_container_width=True):
+                    # 1. Fetch all slices in order (0, 1, 2...)
+                    chunks_ref = (
+                        db.collection("users")
+                        .document(uid)
+                        .collection("models")
+                        .document(selected_model["id"])
+                        .collection("chunks")
+                        .order_by("index")
+                        .stream()
+                    )
+                
+            full_npz_bytes = b""          # Start with an empty bytes container
+
+            for c in chunks_ref:
+                slice_dict = c.to_dict()  # Convert Firestore doc -> {"index": 0, "data": b"..."}
+                piece = slice_dict["data"]
+                full_npz_bytes += piece   # Glue this 850 KB slice onto the end
+
+            save_path_testing = os.path.join(os.getcwd(), "AI_Model_Testing.npz")
+                    with open(save_path_testing, "wb") as f:
+                        f.write(full_npz_bytes)
+
+                    st.success(f"Loaded '{selected_model['name']}'!")
+            else:
+                st.caption("No saved cloud models found yet.")
+
         # Safe browser file upload pipeline
         uploaded_model = st.file_uploader("Import AI Model (.npz)", type=["npz"], key="model_uploader")
 
