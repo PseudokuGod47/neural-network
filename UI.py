@@ -451,15 +451,15 @@ with Testing:
 
             if st.button("☁️ LOAD CLOUD MODEL", use_container_width=True):
                     # 1. Fetch all slices in order (0, 1, 2...)
-                    chunks_ref = (
-                        db.collection("users")
-                        .document(uid)
-                        .collection("models")
-                        .document(selected_model["id"])
-                        .collection("chunks")
-                        .order_by("index")
-                        .stream()
-                    )
+                chunks_ref = (
+                    db.collection("users")
+                    .document(uid)
+                    .collection("models")
+                    .document(selected_model["id"])
+                    .collection("chunks")
+                    .order_by("index")
+                    .stream()
+                )
                 
                 full_npz_bytes = b""          # Start with an empty bytes container
     
