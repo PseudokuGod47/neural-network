@@ -535,7 +535,11 @@ with AI_MODELS:
             .order_by("saved_at", direction=firestore.Query.DESCENDING)
             .stream()
         )
-        saved_models = [doc.to_dict() for doc in docs]
+        saved_models = []
+        for doc in docs:
+            info = doc.to_dict()
+            info["id"] = doc.id
+            saved_models.append(info)
 
         if not saved_models:
             st.write("No saved models yet.")
@@ -545,6 +549,16 @@ with AI_MODELS:
                 date_str = ist_time.strftime("%b %d, %Y at %I:%M %p")
                 with st.container(border=True):
                     st.subheader(m["name"])
+                    if top_right.button("🗑️ Delete", key=f"del_{m['id']}"):
+                        model_ref = models_folder.document(m["id"])
+
+                        # 1. Delete all byte slices inside the "chunks" folder first
+                        for chunk_doc in model_ref.collection("chunks").stream():
+                            chunk_doc.reference.delete()
+
+                        # 2. Delete the main metadata document
+                        model_ref.delete()
+                        st.rerun()
                     st.caption(f"Saved on {date_str} IST")
                     col1, col2, col3 = st.columns(3)
                     col1.metric("Testing Accuracy", f"{m['accuracy']:.2f}%")
