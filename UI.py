@@ -20,7 +20,7 @@ if not firebase_admin._apps:
 
     firebase_admin.initialize_app(cred)
 
-    db = firestore.client()
+db = firestore.client()
     
 login_button = components.component( #BUILT-IN STREAMLIT API SYNTAX TO CREATE JS, HTML, CSS WIDGETS WITHIN PYTHON
     "google_login_button",
