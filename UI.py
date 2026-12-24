@@ -102,6 +102,9 @@ if result.id_token:
     st.session_state["uid"] = decoded["uid"]
     st.session_state["email"] = decoded.get("email")
 
+if result.auth_error:
+    st.error(f"Firebase Auth Error: {result.auth_error}")
+
 if "uid" in st.session_state:
     st.success(f"Signed in as {st.session_state['email']}")
 
