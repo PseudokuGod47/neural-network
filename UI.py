@@ -426,6 +426,11 @@ with Testing:
         st.write("### Controls & Predictions")
         st.write("I suggest you don't draw rubbish 😅")
 
+        if st.button("🗑️ CLEAR MODEL", use_container_width=True):
+            save_path_testing = os.path.join(os.getcwd(), "AI_Model_Testing.npz")
+            if os.path.exists(save_path_testing):
+                os.remove(save_path_testing)
+            st.success("Model cleared!")
 
         if "uid" in st.session_state:
             uid = st.session_state["uid"]
@@ -450,6 +455,7 @@ with Testing:
                 )
 
             if st.button("☁️ LOAD CLOUD MODEL", use_container_width=True):
+                st.session_state["active_model_name"] = f"Cloud: {selected_model['name']}"
                     # 1. Fetch all slices in order (0, 1, 2...)
                 chunks_ref = (
                     db.collection("users")
@@ -480,12 +486,16 @@ with Testing:
         uploaded_model = st.file_uploader("Import AI Model (.npz)", type=["npz"], key="model_uploader")
 
         if uploaded_model is not None:
+            st.session_state["active_model_name"] = f"Local: {uploaded_model.name}"
             save_path_testing = os.path.join(os.getcwd(), "AI_Model_Testing.npz")
             with open(save_path_testing, "wb") as f:    #wb is for all non text stuff
                                                         #where b is binary
                 f.write(uploaded_model.getbuffer())     #gets raw binary data
             st.success("AI imported successfully!")
 
+
+        if "active_model_name" in st.session_state:
+            st.caption(f"🟢 Active model ready: **{st.session_state['active_model_name']}**")
         # Inference processing button
         if st.button("PREDICT", key="predict", use_container_width=True):
 
