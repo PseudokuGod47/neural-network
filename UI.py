@@ -55,8 +55,8 @@ login_button = components.component( #BUILT-IN STREAMLIT API SYNTAX TO CREATE JS
         } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
         const firebaseConfig = {
-          apiKey: "AIzaSyBpPRoRZr4yOcV9yGUMDJEABnBioZWEW4",
-          authDomain: "https://firebaseapp.com",
+          apiKey: "AIzaSyBpPRoRZJr4yOcV9yGUMDJEABnBioZWEW4",
+          authDomain: "neural-network-5bb1c.firebaseapp.com",
           projectId: "neural-network-5bb1c",
           storageBucket: "neural-network-5bb1c.firebasestorage.app",
           messagingSenderId: "1034832418682",
