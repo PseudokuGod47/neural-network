@@ -19,7 +19,7 @@ if not firebase_admin._apps:
 
     db = firestore.client()
     
-login_button = components.component(
+login_button = components.component( #BUILT-IN STREAMLIT API SYNTAX TO CREATE JS, HTML, CSS WIDGETS WITHIN PYTHON
     "google_login_button",
     html="""
         <button id="login">
@@ -52,11 +52,15 @@ login_button = components.component(
         } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
         const firebaseConfig = {
-          apiKey: "AIzaSyCoB-4k-3BrzwxuJbqLXQ4k2ClGC7D9jsc",
-          authDomain: "myneuralnetwork-709f5.firebaseapp.com",
-          projectId: "myneuralnetwork-709f5",
-          appId: "1:926271930191:web:f3e042056473a9b787cf3a"
+          apiKey: "AIzaSyBpPRoRZr4yOcV9yGUMDJEABnBioZWEW4",
+          authDomain: "https://firebaseapp.com",
+          projectId: "neural-network-5bb1c",
+          storageBucket: "neural-network-5bb1c.firebasestorage.app",
+          messagingSenderId: "1034832418682",
+          appId: "1:1034832418682:web:108e7e80e05566c4e6e8c3",
+          measurementId: "G-QTJT28ZE10"
         };
+
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const provider = new GoogleAuthProvider();
@@ -185,7 +189,7 @@ with Training:
     @st.fragment(run_every="0.5s")
     def update_metrics():
 
-        #We create a session_state property to stor the metrics as a nested dictionary
+        #We create a session_state property to store the metrics as a nested dictionary
         if "epoch_history" not in st.session_state:
             st.session_state.epoch_history = {}
 
@@ -393,7 +397,7 @@ with Testing:
         if st.button("PREDICT", key="predict", use_container_width=True):
 
             if canvas_result is not None and canvas_result.image_data is not None:
-                raw = canvas_result.image_data[:, :, 0]
+                raw = canvas_result.image_data[:, :, 0] #GETS JUST THE RED CHANNEL, AND ENTIRE HEIGHT AND WIDTH
                 img_500 = Image.fromarray(raw)
                 img_28 = img_500.resize((28, 28), Image.Resampling.LANCZOS)
                 final_img = np.array(img_28)
