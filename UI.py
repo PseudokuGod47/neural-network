@@ -549,8 +549,9 @@ with AI_MODELS:
                 date_str = ist_time.strftime("%b %d, %Y at %I:%M %p")
                 with st.container(border=True):
                     st.subheader(m["name"])
-                    if top_right.button("🗑️ Delete", key=f"del_{m['id']}"):
-                        model_ref = models_folder.document(m["id"])
+                    if st.button("🗑️ Delete", key=f"del_{m['id']}"):
+                        model_ref = db.collection("users").document(uid).collection("models").document(m["id"])
+
 
                         # 1. Delete all byte slices inside the "chunks" folder first
                         for chunk_doc in model_ref.collection("chunks").stream():
